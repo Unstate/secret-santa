@@ -95,7 +95,7 @@ export function WishlistModal({ roomCode, meId, comment, onClose }: WishlistModa
       return
     }
     let priceKopecks: number | undefined
-    if (edit.price !== null && edit?.price.trim() !== '') {
+    if (edit?.price !== null && edit?.price.trim() !== '') {
       const rubles = parseRubles(edit?.price ?? '')
       if (rubles == null) {
         setEditError('Цена — числом, например 1200 или 1200,50')
@@ -109,8 +109,6 @@ export function WishlistModal({ roomCode, meId, comment, onClose }: WishlistModa
     } else {
       priceKopecks = undefined
     }
-    console.log({ title, price: priceKopecks ?? null, url })
-    console.log(priceKopecks)
     const result = await patch({ title, price: priceKopecks ?? null, url})
     if (result.ok) {
       void get()
@@ -124,8 +122,8 @@ export function WishlistModal({ roomCode, meId, comment, onClose }: WishlistModa
     setEdit({
       id: item.id,
       title: item.title,
-      price: item.price == null ? null : String(item.price / 100),
-      url: item.url
+      price: item.price == null ? "" : String(item.price / 100),
+      url: item.url == null ? "" : item.url
     })
     setEditError(null)
   }

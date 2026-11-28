@@ -121,9 +121,7 @@ pub async fn patch_item(
             }
             item.price = Some(price);
         }
-        None => {
-            item.price = None
-        }
+        None => item.price = None,
     }
     let item = db::wishlist::update(&state.db, &item).await?;
     state.events.publish(
