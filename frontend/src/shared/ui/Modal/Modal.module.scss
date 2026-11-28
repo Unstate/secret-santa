@@ -36,6 +36,10 @@
   justify-content: space-between;
   gap: 16px;
   padding: 20px 24px 0;
+
+  @include mobile {
+	padding: 12px 12px 0;
+  }
 }
 
 .title {
@@ -71,4 +75,8 @@
 
 .body {
   padding: 14px 24px 24px;
+
+  @include mobile {
+	padding: 12px 12px 12px;
+  }
 }

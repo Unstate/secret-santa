@@ -112,15 +112,19 @@ pub async fn patch_item(
     if req.image_url.is_some() {
         item.image_url = req.image_url.clone();
     }
-    if let Some(price) = req.price {
-        if price < 0 {
-            return Err(ApiError::Validation(
-                "цена не может быть отрицательной".into(),
-            ));
+    match req.price {
+        Some(price) => {
+            if price < 0 {
+                return Err(ApiError::Validation(
+                    "цена не может быть отрицательной".into(),
+                ));
+            }
+            item.price = Some(price);
         }
-        item.price = Some(price);
+        None => {
+            item.price = None
+        }
     }
-
     let item = db::wishlist::update(&state.db, &item).await?;
     state.events.publish(
         &room.code,

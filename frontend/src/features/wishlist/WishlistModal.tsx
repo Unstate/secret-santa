@@ -29,6 +29,7 @@ interface EditState {
   id: string
   title: string
   price: string
+  url: string
 }
 
 // Свой вишлист: правит и удаляет только владелец (это проверяет и сервер).
@@ -42,7 +43,7 @@ export function WishlistModal({ roomCode, meId, comment, onClose }: WishlistModa
   )
   // Path стабилен на время формы правки: пока edit не открыт, он пустой и
   // никуда не вызывается.
-  const { patch, loading: saving } = usePatch<{ title: string; price: number | null }, void>(
+  const { patch, loading: saving } = usePatch<{ title: string; price: number | null, url: string | null }, void>(
     `${base}/items/${edit?.id ?? ''}`,
   )
   const { del, loading: deleting } = useDelete()
@@ -88,16 +89,29 @@ export function WishlistModal({ roomCode, meId, comment, onClose }: WishlistModa
       setEditError('Название не может быть пустым')
       return
     }
+    const url = edit?.url ? edit?.url.trim() ?? '' : ''
+    if (url !== '' && !url.startsWith("https://")) {
+      setEditError('Ссылка должна начинаться с https://')
+      return
+    }
     let priceKopecks: number | undefined
-    if (edit?.price.trim() !== '') {
+    if (edit.price !== null && edit?.price.trim() !== '') {
       const rubles = parseRubles(edit?.price ?? '')
       if (rubles == null) {
         setEditError('Цена — числом, например 1200 или 1200,50')
         return
       }
+      if (rubles > 10000) {
+        setEditError('Ну тоже не газуй, куда тебе такой подарок')
+        return
+      }
       priceKopecks = rublesToKopecks(rubles)
+    } else {
+      priceKopecks = undefined
     }
-    const result = await patch({ title, price: priceKopecks ?? null })
+    console.log({ title, price: priceKopecks ?? null, url })
+    console.log(priceKopecks)
+    const result = await patch({ title, price: priceKopecks ?? null, url})
     if (result.ok) {
       void get()
       closeForms()
@@ -110,7 +124,8 @@ export function WishlistModal({ roomCode, meId, comment, onClose }: WishlistModa
     setEdit({
       id: item.id,
       title: item.title,
-      price: item.price == null ? '' : String(item.price / 100),
+      price: item.price == null ? null : String(item.price / 100),
+      url: item.url
     })
     setEditError(null)
   }
@@ -171,6 +186,7 @@ export function WishlistModal({ roomCode, meId, comment, onClose }: WishlistModa
                 <Input
                   value={edit.title}
                   onChange={(event) => setEdit({ ...edit, title: event.target.value })}
+                  placeholder="Название товара"
                   aria-label="Название товара"
                 />
                 <Input
@@ -179,6 +195,12 @@ export function WishlistModal({ roomCode, meId, comment, onClose }: WishlistModa
                   placeholder="цена, ₽"
                   inputMode="decimal"
                   aria-label="Цена, ₽"
+                />
+                <Input
+                  value={edit.url}
+                  onChange={(event) => setEdit({ ...edit, url: event.target.value })}
+                  placeholder="Ссылка на товар"
+                  aria-label="Ссылка на товар"
                 />
                 {editError != null && <p className={styles.editError}>{editError}</p>}
                 <div className={styles.editButtons}>
@@ -193,7 +215,7 @@ export function WishlistModal({ roomCode, meId, comment, onClose }: WishlistModa
             ) : (
               <li key={item.id} className={styles.item}>
                 <span className={styles.itemMain}>
-                  {item.url != null ? (
+                  {item.url != null && item.url.length > 0 ? (
                     <a href={item.url} target="_blank" rel="noreferrer">
                       {item.title}
                     </a>
