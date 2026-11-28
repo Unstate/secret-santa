@@ -65,12 +65,16 @@ export function MyRoomsCard({ className }: MyRoomsCardProps) {
                 className={styles.room}
                 onClick={() => navigate(`/room/${room.code}`)}
               >
-                <span className={styles.name}>{room.name}</span>
-                <Badge tone={room.status === 'shuffled' ? 'green' : 'neutral'}>
-                  {room.status === 'shuffled' ? 'шафл проведён' : 'лобби'}
-                </Badge>
-                <span className={styles.code}>{room.code}</span>
-                <ArrowRightIcon size={16} className={styles.arrow} />
+                <div className={styles.roomHeader}>
+                  <span className={styles.name}>{room.name}</span>
+                  <Badge tone={room.status === 'shuffled' ? 'green' : 'neutral'}>
+                    {room.status === 'shuffled' ? 'шафл проведён' : 'лобби'}
+                  </Badge>
+                </div>
+                <div className={styles.roomFooter}>
+                  <span className={styles.code}>{room.code}</span>
+                  <ArrowRightIcon size={16} className={styles.arrow} />
+                </div>
               </button>
             </li>
           ))}

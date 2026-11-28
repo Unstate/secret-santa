@@ -4,6 +4,10 @@
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-soft);
   padding: 28px;
+
+  @include mobile {
+	padding: 12px;
+  }
 }
 
 .raised {

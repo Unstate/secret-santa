@@ -30,6 +30,12 @@
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 
+  @include mobile {
+      flex-direction: column;
+      align-items: unset;
+      gap: 16px;
+  }
+
   &:hover {
     border-color: var(--border-strong);
     background: var(--surface);
@@ -41,6 +47,22 @@
   }
 }
 
+.roomHeader {
+    display: contents;
+    @include mobile {
+        display: flex;
+        justify-content: space-between;
+    }
+}
+
+.roomFooter {
+    display: contents;
+    @include mobile {
+        display: flex;
+        justify-content: space-between;
+    }
+}
+
 .name {
   flex: 1;
   min-width: 0;
@@ -50,6 +72,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  @include mobile {
+	max-width: 150px;
+  }
 }
 
 .code {

@@ -46,6 +46,10 @@
   flex-direction: column;
   gap: 28px;
   flex: 1;
+
+  @include mobile {
+      padding: 28px 8px 48px;
+  }
 }
 
 .hero {
@@ -62,6 +66,9 @@
   font-weight: 700;
   line-height: 1.15;
   color: var(--text);
+  max-width: 100%;
+  text-wrap: wrap;
+  word-break: break-all;
 }
 
 .subtitle {
@@ -150,6 +157,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+
+  @include mobile {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto;
+      gap: 10px;
+  }
 }
 
 .players {
